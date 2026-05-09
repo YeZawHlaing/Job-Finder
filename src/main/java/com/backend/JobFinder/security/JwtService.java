@@ -1,6 +1,7 @@
 package com.backend.JobFinder.security;
 
 import com.backend.JobFinder.entity.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
@@ -24,46 +25,52 @@ public class JwtService {
     private long refreshExpiration;
 
     private Key getKey() {
-
         return Keys.hmacShaKeyFor(
                 Decoders.BASE64.decode(secret)
         );
     }
 
+    // ACCESS TOKEN
     public String generateAccessToken(User user) {
 
         return Jwts.builder()
                 .setSubject(user.getEmail())
                 .claim("role", user.getRole().name())
                 .setIssuedAt(new Date())
-                .setExpiration(
-                        new Date(System.currentTimeMillis()
-                                + accessExpiration)
-                )
+                .setExpiration(new Date(System.currentTimeMillis() + accessExpiration))
                 .signWith(getKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
+    // REFRESH TOKEN
     public String generateRefreshToken(User user) {
 
         return Jwts.builder()
                 .setSubject(user.getEmail())
                 .setIssuedAt(new Date())
-                .setExpiration(
-                        new Date(System.currentTimeMillis()
-                                + refreshExpiration)
-                )
+                .setExpiration(new Date(System.currentTimeMillis() + refreshExpiration))
                 .signWith(getKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    public String extractEmail(String token) {
-
+    public Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())
                 .build()
                 .parseClaimsJws(token)
-                .getBody()
-                .getSubject();
+                .getBody();
+    }
+
+    public String extractEmail(String token) {
+        return extractAllClaims(token).getSubject();
+    }
+
+    public boolean isValid(String token) {
+        try {
+            extractAllClaims(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
