@@ -1,4 +1,4 @@
-# 🚀 Job Finder Platform (Spring Boot)
+# Job Finder Platform (Spring Boot)
 
 A scalable **Job Finder system** built with Spring Boot that connects **job seekers** and **companies** through a secure, role-based platform.
 
