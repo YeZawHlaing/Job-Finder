@@ -1,0 +1,80 @@
+version: '3.9'
+
+services:
+
+  jobfinder-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: jobfinder-app
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      # =========================================
+      # SPRING PROFILE
+      # =========================================
+      SPRING_PROFILES_ACTIVE: prod
+
+      # =========================================
+      # AWS RDS MYSQL
+      # =========================================
+      DB_URL: jdbc:mysql://your-rds-endpoint.amazonaws.com:3306/job_finder
+
+      DB_USERNAME: admin
+      DB_PASSWORD: strongpassword
+
+      # =========================================
+      # REDIS
+      # =========================================
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+      # =========================================
+      # MAIL CONFIG
+      # =========================================
+      MAIL_USERNAME: yourgmail@gmail.com
+      MAIL_PASSWORD: your-app-password
+
+      # =========================================
+      # JWT
+      # =========================================
+      JWT_SECRET: your-base64-secret
+
+    depends_on:
+      - redis
+
+    restart: unless-stopped
+
+    networks:
+      - jobfinder-network
+
+
+  redis:
+    image: redis:7-alpine
+
+    container_name: redis
+
+    command: redis-server --appendonly yes
+
+    ports:
+      - "6379:6379"
+
+    restart: unless-stopped
+
+    volumes:
+      - redis-data:/data
+
+    networks:
+      - jobfinder-network
+
+
+networks:
+  jobfinder-network:
+    driver: bridge
+
+
+volumes:
+  redis-data:
