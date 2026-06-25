@@ -29,59 +29,59 @@ public class AuthServiceImpl implements AuthService {
     private final RedisService redisService;
     private final OtpService otpService;
 
-//    @Override
-//    public void register(RegisterRequest request) {
-//
-//        if (userRepository.existsByEmail(
-//                request.getEmail())) {
-//
-//            throw new RuntimeException(
-//                    "Email already exists"
-//            );
-//        }
-//
-//        User user = User.builder()
-//                .name(request.getName())
-//                .email(request.getEmail())
-//                .password(
-//                        passwordEncoder.encode(
-//                                request.getPassword()
-//                        )
-//                )
-//                .role(Role.ROLE_USER)
-//                .enabled(false)
-//                .build();
-//
-//        userRepository.save(user);
-//
-//        otpService.sendOtp(request.getEmail());
-//    }
-@Override
-public void register(RegisterRequest request) {
+    @Override
+    public void register(RegisterRequest request) {
 
-    if (request.getRole() == Role.ROLE_ADMIN) {
+        if (userRepository.existsByEmail(
+                request.getEmail())) {
 
-        throw new RuntimeException(
-                "Invalid role"
-        );
+            throw new RuntimeException(
+                    "Email already exists"
+            );
+        }
+
+        User user = User.builder()
+                .name(request.getName())
+                .email(request.getEmail())
+                .password(
+                        passwordEncoder.encode(
+                                request.getPassword()
+                        )
+                )
+                .role(Role.ROLE_SEEKER)
+                .enabled(false)
+                .build();
+
+        userRepository.save(user);
+
+        otpService.sendOtp(request.getEmail());
     }
-
-    User user = User.builder()
-            .name(request.getName())
-            .email(request.getEmail())
-            .password(
-                    passwordEncoder.encode(
-                            request.getPassword()
-                    )
-            )
-            .role(request.getRole())
-            .enabled(false)
-            .build();
-
-    userRepository.save(user);
-
-    otpService.sendOtp(user.getEmail());
-}
+//@Override
+//public void register(RegisterRequest request) {
+//
+//    if (request.getRole() == Role.ROLE_ADMIN) {
+//
+//        throw new RuntimeException(
+//                "Invalid role"
+//        );
+//    }
+//
+//    User user = User.builder()
+//            .name(request.getName())
+//            .email(request.getEmail())
+//            .password(
+//                    passwordEncoder.encode(
+//                            request.getPassword()
+//                    )
+//            )
+//            .role(request.getRole())
+//            .enabled(false)
+//            .build();
+//
+//    userRepository.save(user);
+//
+//    otpService.sendOtp(user.getEmail());
+//}
 
     @Override
     public void verifyOtp(

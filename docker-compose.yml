@@ -12,6 +12,9 @@ services:
     ports:
       - "8080:8080"
 
+    env_file:
+      - .env
+
     environment:
       # =========================================
       # SPRING PROFILE
@@ -19,29 +22,10 @@ services:
       SPRING_PROFILES_ACTIVE: prod
 
       # =========================================
-      # AWS RDS MYSQL
-      # =========================================
-      DB_URL: jdbc:mysql://your-rds-endpoint.amazonaws.com:3306/job_finder
-
-      DB_USERNAME: admin
-      DB_PASSWORD: strongpassword
-
-      # =========================================
       # REDIS
       # =========================================
       REDIS_HOST: redis
       REDIS_PORT: 6379
-
-      # =========================================
-      # MAIL CONFIG
-      # =========================================
-      MAIL_USERNAME: yourgmail@gmail.com
-      MAIL_PASSWORD: your-app-password
-
-      # =========================================
-      # JWT
-      # =========================================
-      JWT_SECRET: your-base64-secret
 
     depends_on:
       - redis
